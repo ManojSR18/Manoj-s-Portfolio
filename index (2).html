@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Focus Lab · Screen attention</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1016;color:#edf4fb;font:15px/1.5 system-ui,sans-serif;--mint:#66ebbb;--muted:#a1afbf;--line:#283340;--tone:var(--muted)}main{max-width:1150px;margin:auto;padding:24px 4%}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:19px;border-bottom:1px solid var(--line)}b.brand{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:11px}svg{vertical-align:middle}small,p,footer{color:var(--muted);font-size:14px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.5px;margin:0}nav{margin:26px 0 18px}button,select{font:600 14px system-ui;color:inherit;border:1px solid #354250;background:#1b2632;padding:11px 15px;border-radius:10px;cursor:pointer}button:hover,select:hover{border-color:var(--mint)}button:disabled{opacity:.5;cursor:wait}#start{background:var(--mint);color:#052c22;border-color:transparent}section{border:1px solid var(--line);border-radius:19px;background:#121a23;padding:22px;min-width:0}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}.feed{padding:0;overflow:hidden;display:flex;flex-direction:column}.stage{position:relative;background:radial-gradient(ellipse,#183037,#0d151e 74%);min-height:310px;flex:1;display:grid;place-items:center}.stage:before{content:'';position:absolute;inset:0;background:radial-gradient(#58737c55 1px,transparent 1px) 0 0/19px 19px}canvas,video{position:absolute;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}.badge{position:absolute;top:16px;left:16px;color:var(--mint);padding:6px 10px;background:#0b1016dc;border-radius:7px}.badge,label,.cap{font:600 11px/1.5 monospace;letter-spacing:1.4px;text-transform:uppercase}.cap,label{color:var(--muted)}.bar{padding:15px 19px;min-height:80px}.bar p{margin:0;flex:1;min-width:160px}.ring{height:108px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--mint) var(--pct,0%),#263440 0);display:grid;place-items:center}.ring b{display:grid;place-items:center;background:#121a23;border-radius:50%;width:90%;height:90%;font-size:26px;letter-spacing:-1px}.score{display:flex;align-items:center;gap:18px;margin:15px 0 19px}h2{margin:0;font-size:21px;letter-spacing:-.6px;color:var(--tone)}#why{margin:4px 0;font-size:13px}.signal{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);font-size:14px}.signal span{color:var(--muted)}.signal strong{font-weight:500}#history{margin-top:16px}#strip{height:33px;margin:18px 0 8px;display:flex;gap:2px}i{flex:1;background:#24313d;border-radius:3px}.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:17px;font-size:13px}.legend span:before{content:'●';color:var(--c);margin-right:6px}#demoPanel{margin-bottom:16px;padding:14px}#demoPanel button{padding:8px;margin:3px}footer{padding:18px 2px}details{margin-top:10px}summary{cursor:pointer;color:white}[hidden]{display:none!important}#time{font:20px monospace}input{accent-color:var(--mint)}@media(max-width:800px){.grid{grid-template-columns:1fr}section{padding:16px}.stage{min-height:270px}.ring{height:96px}nav{margin:18px 0}.legend{gap:10px}}
+
+#summary{background:linear-gradient(115deg,#122c2b,#121a23 48%);padding:clamp(16px,3vw,32px)}
+#summary h2{color:white;font-size:24px}#finalScore{font-size:clamp(48px,6vw,74px);letter-spacing:-3px;line-height:1.2;display:block;color:var(--mint)}
+#summary .row{align-items:flex-start}.stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.stats b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+#breakdown{flex:1;min-width:min(100%,305px)}.metric{margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
+.track{height:8px;background:#293540;border-radius:6px;margin-top:6px;overflow:hidden}.track div{height:100%;border-radius:6px}
+#summary p{margin:6px 0 0}#conclusion{padding-top:16px;border-top:1px solid #354250;margin-top:24px!important;color:#cbdbe6}
+</style>
+<main><header><b class="brand"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#66ebbb" stroke-width="3"><path d="M11 3H3v8M21 3h8v8M3 21v8h8M29 21v8h-8"/><circle cx="16" cy="16" r="6"/></svg>Focus Lab</b><div style="text-align:right"><small>Created by Manoj Srinivasan &amp; Roy Bolorkhuu</small><br><small>Local processing · No recordings</small></div></header>
+<nav><h1 id="heading">Screen attention</h1><div class="row"><button id="demo">Try demo</button><button id="start">Start camera</button></div></nav>
+<section id="demoPanel" hidden><b>Simulated inputs</b> <small>Choose a scenario and watch the live signals.</small><div id="choices"></div></section>
+<section id="summary" hidden aria-live="polite">
+<div class="row" style="gap:32px"><div style="flex:1;min-width:min(100%,260px)">
+<span class="cap">Screen attention score</span><b id="finalScore"></b><p id="fraction"></p>
+<div class="stats"><div><small>Session length</small><b id="duration"></b></div><div><small>On screen</small><b id="onTime"></b></div><div><small>Longest on-screen streak</small><b id="best"></b></div><div><small>Time classified</small><b id="coverage"></b></div></div></div>
+<div id="breakdown"><h2>Time breakdown</h2><p>Share of the full session</p><div id="metrics"></div></div></div><p id="conclusion"></p></section>
+<div class="grid" id="live"><section class="feed"><div class="stage">
+<svg id="idle" width="235" height="244" viewBox="0 0 240 250" fill="none" stroke="#65dfba" stroke-width="1.4"><path stroke-width="3" d="M45 21H17v28M195 21h28v28M17 201v28h28M223 201v28h-28"/><g opacity=".48"><path d="M120 36L75 48 52 85 57 148 85 193 120 214 155 193 183 148 188 85 165 48Z M75 48L95 86 120 36 145 86 165 48M52 85L95 86 120 105 145 86 188 85M57 148L95 86 108 147 57 148 120 173 183 148 132 147 145 86 183 148M85 193L120 173 155 193M120 105L108 147 132 147Z"/></g><g id="eyes"><path d="M66 109Q83 93 102 109Q83 124 66 109M138 109Q157 93 174 109Q157 124 138 109"/><g id="pupils" fill="#66ebbb"><circle cx="84" cy="109" r="5"/><circle cx="156" cy="109" r="5"/></g></g><path d="M100 171Q120 178 140 171"/></svg>
+<video id="cam" muted playsinline autoplay hidden></video><canvas id="overlay"></canvas><span class="badge" id="badge">Camera off</span></div>
+<div class="row bar"><p id="hint" role="status">Start the camera, then look at the center of your screen to calibrate.</p><button id="cal" hidden>Calibrate</button></div></section>
+<section><div class="row"><span class="cap">Session score</span><select id="level" aria-label="Sensitivity"><option>Relaxed</option><option selected>Balanced</option><option>Strict</option></select></div>
+<div class="score"><div class="ring" id="ring"><b id="pct">—</b></div><div><h2 id="state">Ready</h2><p id="why">Waiting for a signal</p></div></div>
+<div class="signal"><span>Face</span><strong id="face">—</strong></div><div class="signal"><span>Head direction</span><strong id="head">—</strong></div><div class="signal"><span>Eye direction</span><strong id="gaze">—</strong></div><div class="signal"><span>Eyelids</span><strong id="lids">—</strong></div><div class="signal"><span>Browser tab</span><strong id="tab">Visible</strong></div>
+</section></div>
+<section id="history"><div class="row"><span class="cap">Last 60 seconds</span><b id="time">00:00</b></div><div id="strip"></div><div class="row"><small>60s ago</small><small>Now</small></div><div id="legend" class="legend"></div></section>
+<footer><p>Developed by Manoj Srinivasan &amp; Roy Bolorkhuu</p>Score = time looking toward the screen ÷ classified time. Unknown time is excluded. Looking at notes can count as looking away. This measures visible behavior, not effort or comprehension.
+<details><summary>How detection works</summary><p>MediaPipe Face Landmarker estimates head rotation, iris position and eyelid opening. Calibration measures your normal viewing position. Short glances and blinks get a grace period. A hidden tab or missing frames pause scoring and appear as unknown. Switching tabs can also mean studying elsewhere.</p><p>Try looking to the side for three seconds, then return. If normal reading triggers warnings, choose Relaxed or recalibrate. Keep your camera at eye level in good light. Glasses, lighting and camera angle can affect results.</p><p>The browser downloads MediaPipe and its model online. Frames and session data stay in this tab. Starting a new session clears the previous results.</p></details></footer></main>
+<script type="module">
+const $=id=>document.getElementById(id),cam=$('cam'),canvas=$('overlay'),ctx=canvas.getContext('2d');
+const colors=['#66ebbb','#ffbd72','#b99aff','#f58d99','#8291a4'],names=['On screen','Looking away','Eyes closed','No face','Unknown'];
+const bars=Array.from({length:60},()=>$('strip').appendChild(document.createElement('i')));
+const legend=names.map((n,i)=>{let s=$('legend').appendChild(document.createElement('span'));s.style.setProperty('--c',colors[i]);return s});
+let mode='',model,stream,base,samples=[],calStart=0,scenario=0,counts,history,last,elapsed,current,pending,since,lastFrame,frameTime,raw,version=0;
+let streak=0,longest=0;
+function reset(){
+ streak=longest=0;$('summary').hidden=true;$('live').hidden=false;$('heading').textContent='Screen attention';$('start').textContent='Start camera';
+ counts=names.map(()=>0);history=new Map();elapsed=0;last=performance.now();current=pending=4;since=last;raw=null;lastFrame=0;frameTime=-1;render()
+}
+function clock(t){return [Math.floor(t/60),Math.floor(t%60)].map(v=>String(v).padStart(2,'0')).join(':')}
+function render(){
+ let total=counts.slice(0,4).reduce((a,b)=>a+b),score=total>=2?100*counts[0]/total:null;
+ $('pct').textContent=score===null?'—':score.toFixed(1)+'%';$('ring').style.setProperty('--pct',(score||0)+'%');
+ $('time').textContent=clock(elapsed);
+ legend.forEach((s,i)=>s.textContent=names[i]+' '+clock(counts[i]));
+ bars.forEach((b,i)=>{let v=history.get(Math.floor(elapsed)-59+i);b.style.background=colors[v]||'';b.title=names[v]||''})
+}
+function status(title,reason,i=4){$('state').textContent=title;$('why').textContent=reason;document.body.style.setProperty('--tone',colors[i])}
+function signals(...values){['face','head','gaze','lids'].forEach((k,i)=>$(k).textContent=values[i]||'—')}
+function extract(result){
+ const l=result.faceLandmarks?.[0],m=result.facialTransformationMatrixes?.[0]?.data;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ if(!l)return 'missing';
+ if(!m||l.length<478)return null;
+ const W=canvas.width,H=canvas.height;
+ const point=i=>[l[i].x*W,l[i].y*H];
+ const dist=(i,j)=>Math.hypot((l[i].x-l[j].x)*W,(l[i].y-l[j].y)*H);
+ if(dist(33,263)<W*.085)return null;
+ ctx.fillStyle='#66ebbb';for(let i of [33,133,362,263,468,473,1,159,145,386,374]){ctx.beginPath();ctx.arc(...point(i),i>=468?3:1.8,0,7);ctx.fill()}
+ function eye(a,b,t,d,i){
+ const [x,y]=point(a),[u,v]=point(b),[p,q]=point(i),dx=u-x,dy=v-y,w=dist(a,b);
+ return [((p-x)*dx+(q-y)*dy)/(w*w)-.5,((q-y)*dx-(p-x)*dy)/(w*w),dist(t,d)/w]
+ }
+ const A=eye(33,133,159,145,468),B=eye(362,263,386,374,473);
+ const f=[Math.atan2(m[8],m[10])*180/Math.PI,Math.atan2(-m[9],Math.hypot(m[8],m[10]))*180/Math.PI,...A.map((v,i)=>(v+B[i])/2)];
+ return f.every(Number.isFinite)?f:null
+}
+function evaluate(f,b,level){
+ if(f==='missing')return [3,'Face outside camera view',['Missing']];
+ if(!f)return [4,'Waiting for a clear frame',[]];
+ const scale={Relaxed:1.35,Balanced:1,Strict:.73}[level];
+ const head=Math.hypot((f[0]-b[0])/16,(f[1]-b[1])/13)>scale;
+ const gaze=Math.hypot((f[2]-b[2])/.088,(f[3]-b[3])/.065)>scale;
+ const shut=f[4]<b[4]*.49;
+ const info=['Detected',head?'Turned':'Forward',shut?'—':gaze?'Off center':'Centered',shut?'Closed':'Open'];
+ return head?[1,'Head turned from baseline',info]:shut?[2,'Eyelids held shut',info]:gaze?[1,'Eyes shifted from baseline',info]:[0,'Head and eyes aligned',info]
+}
+function settle(k,now,level){
+ if(k!==pending){pending=k;since=now}
+ const delay=[0,{Strict:350,Balanced:700,Relaxed:1200}[level],850,1000,0][k];
+ if(now-since>=delay)current=k;
+ return current
+}
+const neutral=[0,0,0,0,.3],inputs=[neutral,[0,0,.16,0,.3],[25,0,0,0,.3],[0,0,0,0,.03],'missing',null];
+['On screen','Eyes to side','Head turned','Eyes shut','Out of frame','No data'].forEach((name,i)=>{
+ let b=document.createElement('button');b.textContent=name;$('choices').append(b);b.onclick=()=>{
+ scenario=i;$('idle').style.opacity=i>3?.1:1;$('eyes').style.opacity=i===3?0:1;$('pupils').setAttribute('transform','translate('+(i===1?11:0)+' 0)');$('idle').style.transform=i===2?'perspective(300px) rotateY(47deg)':'';
+ }});
+function calibrate(){streak=0;base=null;calStart=performance.now();samples=[];$('cal').disabled=true;current=pending=4;status('Calibrating','Look straight at your screen');$('hint').textContent='Look at the center of your screen with your eyes open.'}
+function tick(){
+ const now=performance.now(),dt=(now-last)/1000;last=now;
+ $('tab').textContent=document.hidden?'Hidden':'Visible';
+ if(!mode)return;
+ if(mode==='demo')raw=inputs[scenario];
+ else if(!document.hidden&&cam.readyState>=2&&cam.currentTime!==frameTime){
+ frameTime=cam.currentTime;
+ if(canvas.width!==cam.videoWidth||canvas.height!==cam.videoHeight){canvas.width=cam.videoWidth;canvas.height=cam.videoHeight}
+ try{raw=extract(model.detectForVideo(cam,now));lastFrame=now}catch(e){raw=null;$('hint').textContent='Frame analysis failed. Stop and restart the camera.'}
+ if(calStart&&Array.isArray(raw)&&raw[4]>.105)samples.push(raw)
+ }else if(now-lastFrame>600){raw=null;ctx.clearRect(0,0,canvas.width,canvas.height)}
+ if(!base){
+ signals(Array.isArray(raw)?'Detected':raw==='missing'?'Missing':'—');
+ if(calStart){
+ const t=(now-calStart)/1000;
+ status('Calibrating',Math.max(0,Math.ceil(3-t))+'s · Hold still');
+ if(t>=3){
+ calStart=0;$('cal').disabled=false;
+ if(samples.length<10){status('Try again','Too few clear frames');$('hint').textContent='Face the camera in good light, then press Calibrate.';return}
+ base=neutral.map((_,i)=>samples.map(s=>s[i]).sort((a,b)=>a-b)[Math.floor(samples.length/2)]);
+ $('hint').textContent='Tracking locally. Look to the side for a few seconds to test.';$('cal').textContent='Recalibrate';$('badge').textContent='Live · MediaPipe';last=now;return
+ }}
+ return
+ }
+ const [k,reason,info]=evaluate(document.hidden||dt>1?null:raw,base,$('level').value);
+ signals(...info);
+ const state=settle(k,now,$('level').value);
+ status(state===k?names[state]:'Checking…',document.hidden?'Tab hidden':state===k?reason:'Confirming change',state);
+ streak=state===0?streak+dt:0;longest=Math.max(longest,streak);
+ elapsed+=dt;counts[state]+=dt;history.set(Math.floor(elapsed),state);
+ for(const key of history.keys())if(key<Math.floor(elapsed)-59)history.delete(key);
+ render()
+}
+document.addEventListener('visibilitychange',()=>{if(mode){if(!document.hidden&&base){let now=performance.now(),dt=(now-last)/1000;streak=0;counts[4]+=dt;elapsed+=dt;last=now;current=pending=4}tick()}});
+function results(source){
+ render();
+ $('live').hidden=true;$('summary').hidden=false;
+ $('heading').textContent=source==='demo'?'Demo results':'Session results';
+ $('start').textContent='Start new session';
+ const known=counts.slice(0,4).reduce((a,b)=>a+b,0);
+ const percent=t=>elapsed?(100*t/elapsed).toFixed(1)+'%':'—';
+ $('finalScore').textContent=$('pct').textContent;
+ $('fraction').textContent=known>=2?clock(counts[0])+' on screen out of '+clock(known)+' classified':'Too little classified time to score';
+ $('duration').textContent=clock(elapsed);$('onTime').textContent=clock(counts[0]);$('best').textContent=clock(longest);$('coverage').textContent=percent(known);
+ $('metrics').innerHTML=names.map((name,i)=>`<div class="metric"><div class="row"><span>${name}</span><b>${clock(counts[i])} · ${percent(counts[i])}</b></div><div class="track"><div style="width:${elapsed?percent(counts[i]):'0%'};background:${colors[i]}"></div></div></div>`).join('');
+ const top=[1,2,3].sort((a,b)=>counts[b]-counts[a])[0];
+ $('conclusion').textContent=(source==='demo'?'Simulated session. ':'')+(known<2?'Finish calibration and collect at least two seconds of classified time to see a score.':counts[4]>elapsed*.25?'More than a quarter of this session was unclassified. The score only reflects the classified portion.':counts[top]>=1?'The largest category outside on-screen time was “'+names[top]+'” ('+clock(counts[top])+').':'No off-screen category reached one second.');
+ window.scrollTo(0,0)
+}
+function finish(){const source=mode;if(source&&base)tick();stop();if(source)results(source)}
+function stop(){
+ version++;mode='';calStart=0;base=null;samples=[];stream?.getTracks().forEach(t=>t.stop());stream=null;cam.srcObject=null;cam.hidden=true;model?.close();model=null;ctx.clearRect(0,0,canvas.width,canvas.height);
+ $('idle').hidden=false;$('choices').firstChild.click();$('demoPanel').hidden=true;$('cal').hidden=true;$('start').textContent='Start camera';$('demo').textContent='Try demo';$('demo').disabled=false;$('badge').textContent='Camera off';signals();status('Stopped','Session results retained');$('hint').textContent='Start again for a fresh session.'
+}
+$('demo').onclick=()=>{
+ if(mode==='demo'){finish();return}
+ stop();reset();mode='demo';base=neutral;$('demoPanel').hidden=false;$('demo').textContent='End demo';$('badge').textContent='Demo · Simulated';$('hint').textContent='These are simulated measurements. No camera is active.';tick()
+};
+$('cal').onclick=calibrate;
+$('start').onclick=async()=>{
+ if(mode==='camera'||$('demo').disabled){finish();return}
+ stop();reset();const id=version;$('demo').disabled=true;$('start').textContent='Cancel';status('Loading','Requesting camera access');$('hint').textContent='Allow camera access and wait for the model to load.';
+ try{
+ const video=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false});
+ if(id!==version){video.getTracks().forEach(t=>t.stop());return}
+ stream=video;cam.srcObject=video;cam.hidden=false;$('idle').hidden=true;await cam.play();
+ if(id!==version)return;
+ status('Loading','Starting MediaPipe');$('badge').textContent='Camera on';
+ const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+ const mp=await import(root+'/vision_bundle.mjs').catch(()=>import(root+'/+esm'));
+ const files=await mp.FilesetResolver.forVisionTasks(root+'/wasm');
+ const detector=await mp.FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1,outputFacialTransformationMatrixes:true});
+ if(id!==version){detector.close();return}
+ video.getVideoTracks()[0]?.addEventListener('ended',()=>{if(id===version)finish()});
+ model=detector;mode='camera';$('start').textContent='Stop camera';$('cal').hidden=false;$('cal').disabled=false;$('cal').textContent='Calibrate';$('hint').textContent='Center your face, press Calibrate and look at the middle of the screen for 3 seconds.';status('Camera ready','Calibration required')
+ }catch(e){if(id!==version)return;stop();status('Unavailable','Camera or model failed');$('hint').textContent=e.message+' · Check camera permissions and internet access, or try the demo.'}
+};
+window.addEventListener('pagehide',stop);reset();setInterval(tick,120)
+</script></html>
